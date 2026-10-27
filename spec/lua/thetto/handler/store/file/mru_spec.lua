@@ -40,4 +40,31 @@ describe("file/mru store", function()
     }
     assert.same(want, content)
   end)
+
+  it("stores original file path for thetto-git buffer", function()
+    local file_path = helper.test_data:create_file("file")
+
+    thetto.setup_store("file/mru", {
+      file_path = store_file_path,
+      save_events = { "TabNew" },
+    })
+
+    local bufnr = vim.api.nvim_create_buf(false, true)
+    vim.b[bufnr].thetto_git_state = {
+      path = file_path,
+      revision = "HEAD",
+    }
+    vim.api.nvim_buf_set_name(bufnr, "thetto-git://" .. file_path)
+    vim.api.nvim_win_set_buf(0, bufnr)
+    vim.cmd.tabedit()
+
+    local f = io.open(store_file_path)
+    assert(f)
+    local content = vim.fn.split(f:read("*a"), "\n", false)
+    f:close()
+    local want = {
+      file_path,
+    }
+    assert.same(want, content)
+  end)
 end)

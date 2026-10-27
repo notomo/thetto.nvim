@@ -66,7 +66,8 @@ function M._add(bufnr, limit)
     return
   end
 
-  local path = vim.api.nvim_buf_get_name(bufnr)
+  local git_state = vim.b[bufnr].thetto_git_state
+  local path = git_state and git_state.path or vim.api.nvim_buf_get_name(bufnr)
   if path == "" then
     return
   end
