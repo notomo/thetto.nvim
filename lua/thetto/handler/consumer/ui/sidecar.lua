@@ -5,6 +5,7 @@ local hl_groups = require("thetto.handler.consumer.ui.highlight_group")
 --- @field _window_id integer
 --- @field _layout {width:integer,height:integer}
 --- @field _decorator_factory table
+--- @field _image_id integer?
 local M = {}
 M.__index = M
 
@@ -55,6 +56,8 @@ function M.redraw(self, preview)
     return
   end
 
+  self:_delete_image()
+
   local bufnr, callback =
     require("thetto.handler.consumer.ui.preview").new(preview, self._layout.width, self._layout.height)
   if not bufnr then
@@ -76,6 +79,18 @@ function M.redraw(self, preview)
   end
 
   callback(self._decorator_factory, self._window_id)
+
+  if preview.image_path then
+    self._image_id = require("thetto.handler.consumer.ui.image").show(preview.image_path, self._window_id)
+  end
+end
+
+function M._delete_image(self)
+  if not self._image_id then
+    return
+  end
+  vim.ui.img.del(self._image_id)
+  self._image_id = nil
 end
 
 function M.enabled(self)
@@ -88,6 +103,7 @@ function M.close(self)
   end
   self._closed = true
 
+  self:_delete_image()
   require("thetto.vendor.misclib.window").safe_close(self._window_id)
 end
 

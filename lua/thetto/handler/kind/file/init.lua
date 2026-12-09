@@ -82,6 +82,12 @@ function M.get_preview(item, action_ctx)
   if vim.fn.isdirectory(item.path) == 1 then
     return require("thetto.util.action").preview("file/directory", item, action_ctx)
   end
+  if item.path:lower():match("%.png$") and vim.ui.img then
+    return nil, {
+      image_path = item.path,
+      title = vim.fs.basename(item.path),
+    }
+  end
   local bufnr = require("thetto.vendor.misclib.buffer").find(item.path)
   if bufnr and vim.api.nvim_buf_is_loaded(bufnr) then
     return nil,
