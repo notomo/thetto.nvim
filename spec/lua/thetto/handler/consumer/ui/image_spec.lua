@@ -102,7 +102,7 @@ describe("image preview", function()
 
     thetto.call_consumer("move_to_list")
     vim.cmd.normal({ args = { "j" }, bang = true })
-    vim.api.nvim_exec_autocmds("CursorMoved", { buffer = 0 })
+    vim.api.nvim_exec_autocmds("CursorMoved", { buf = 0 })
     vim.wait(1000, function()
       return #deleted > 0
     end, 10)
